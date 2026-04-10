@@ -1,37 +1,158 @@
-# QR Builder
+# QR Code Generator React
 
-A React + TypeScript + Vite app for generating QR codes for either contact cards or plain URLs.
+A React + TypeScript + Vite app for generating downloadable QR codes for links, contacts, events, messages, payments, WiFi access, and map destinations.
 
-The project supports two flows:
+The app now includes 12 QR generator modes from one interface:
 
-- `vCard` mode: builds a QR code from contact data and also downloads a `.vcf` file.
-- `URL` mode: builds a QR code for a website or page link without generating a contact file.
-
-After a QR code is created, the app lets you:
-
-- download the QR code as a PNG
-- copy a hosted image URL example
-- copy hosted embed HTML
-- copy an inline embed snippet for quick use
+- Website URL
+- vCard contact
+- Plain text
+- Calendar event
+- Email
+- Phone call
+- Maps location
+- SMS
+- WhatsApp
+- WiFi
+- Bitcoin
+- PayPal
 
 ## Features
 
-- Two generator modes from one home screen
-- vCard QR generation from name, email, and phone
-- URL QR generation for any valid link
-- PNG download for generated QR codes
-- Automatic `.vcf` download for contact cards
-- Copy-to-clipboard helpers for embed workflows
-- Responsive layout with a styled result screen
-- Font Awesome icons and Google Fonts integration
+- Generate QR codes from multiple content types in a single app
+- Download every generated QR code as a PNG
+- Add a built-in mode icon to the center of the QR code
+- Upload a custom logo with click-to-upload or drag and drop
+- Copy a hosted image URL example for uploaded QR assets
+- Copy a hosted HTML embed snippet
+- Copy an inline HTML embed snippet using the generated data URL
+- Automatic `.vcf` download for contact QR codes
+- Automatic `.ics` download for event QR codes
+- Animated QR preview panel with placeholder artwork
+- Responsive React UI with branded icon-based mode switching
+
+## Supported QR Types
+
+### Website
+
+Generate a QR code for any URL. You can optionally add a label that is only used for the exported filename.
+
+### vCard Contact
+
+Creates a QR code from:
+
+- name
+- email
+- phone
+
+This mode also downloads a matching `.vcf` file automatically.
+
+### Plain Text
+
+Encodes any freeform text into a QR code.
+
+### Event
+
+Creates an event QR code from:
+
+- optional filename label
+- event name
+- location
+- start date and time
+- end date and time
+- description
+
+This mode also downloads a matching `.ics` calendar file automatically.
+
+### Email
+
+Builds a `mailto:` QR code with:
+
+- email address
+- optional subject
+- optional message body
+
+### Phone
+
+Builds a `tel:` QR code that opens the dialer with a phone number.
+
+### Maps
+
+Builds a Google Maps search URL from:
+
+- optional filename label
+- destination name
+- street address
+- city
+- state or region
+- postal code
+- country
+
+### SMS
+
+Builds an SMS QR code with:
+
+- phone number
+- optional pre-filled message
+
+### WhatsApp
+
+Builds a WhatsApp chat QR code with:
+
+- phone number
+- optional pre-filled message
+
+### WiFi
+
+Builds a WiFi connection QR code with:
+
+- network name
+- password
+- security type: `WPA`, `WEP`, or `nopass`
+
+### Bitcoin
+
+Builds a Bitcoin payment QR code with:
+
+- wallet address
+- optional amount
+- optional label
+- optional message
+
+### PayPal
+
+Builds a PayPal payment QR code with:
+
+- PayPal email
+- optional amount
+- currency
+- optional item name
+
+## Shared QR Workflow
+
+After generating any QR code, the app provides:
+
+- a live QR preview
+- PNG download
+- a reset action for starting a new code
+- an "Add Logo" action using the mode's built-in icon
+- custom logo upload support
+- drag-and-drop logo support
+- copy-to-clipboard helpers for embed workflows
+
+The embed guidance includes:
+
+- a sample hosted image URL
+- a sample hosted `<img>` snippet for a PNG you upload to your site or CDN
+- an inline `<img>` snippet that uses the generated data URL directly
 
 ## Tech Stack
 
 - React 19
 - TypeScript
 - Vite
-- `qrcode`
-- Font Awesome React packages
+- QRCode
+- Font Awesome React
 
 ## Getting Started
 
@@ -59,73 +180,50 @@ npm run build
 npm run preview
 ```
 
-## Available Scripts
+## Scripts
 
-- `npm run dev` starts the Vite dev server
-- `npm run build` runs TypeScript checks and creates a production build
+- `npm run dev` starts the Vite development server
+- `npm run build` runs TypeScript compilation and creates the production build
 - `npm run lint` runs ESLint
-- `npm run preview` previews the built app locally
-
-## How It Works
-
-### vCard Mode
-
-Users enter:
-
-- name
-- email
-- phone number
-
-The app converts that data into `VCARD` text, generates a QR code from it, and downloads a `.vcf` file for direct contact import.
-
-### URL Mode
-
-Users enter:
-
-- an optional label
-- a destination URL
-
-The app generates a QR code directly from the URL and prepares PNG/export options without downloading a `.vcf`.
-
-### Result Screen
-
-Once a QR code is generated, the shared result view provides:
-
-- QR preview
-- QR PNG download
-- upload guidance
-- hosted image URL example
-- hosted embed HTML example
-- inline embed copy option
+- `npm run preview` previews the production build locally
 
 ## Project Structure
 
 ```text
 src/
   components/
+    BitcoinForm.tsx
+    Directions.tsx
+    EmailForm.tsx
+    EventForm.tsx
+    MapsForm.tsx
+    PaypalForm.tsx
+    PhoneForm.tsx
     QRCodeResult.tsx
+    QRImage.tsx
+    SmsForm.tsx
+    TextForm.tsx
     UrlForm.tsx
+    useManagedQrCode.ts
     VCardForm.tsx
+    WhatsappForm.tsx
+    WifiForm.tsx
+    qrDirections.ts
     qrHelpers.ts
   App.tsx
   App.css
   main.tsx
 public/
   favicon.png
+  logo/
 ```
 
 ## Notes
 
-- The social links in the footer currently use generic platform URLs. Replace them with your real profile links if needed.
-- The hosted image URL and embed examples use placeholder domains like `https://your-domain.com/...`. Replace those with your real public image path after uploading the PNG.
-
-## Future Ideas
-
-- custom QR colors
-- logo overlay support
-- downloadable SVG output
-- more complete vCard fields
-- saved QR history
+- Hosted image and embed examples use the placeholder domain `https://your-domain.com`. Replace that with your real public asset URL after uploading the PNG.
+- The footer social links currently point to general platform homepages. Update them if you want them to link to real profiles or brand accounts.
+- QR codes are generated client-side and exported as PNG data URLs in the browser.
+- Logo uploads accept image files and currently enforce a 2 MB maximum size.
 
 ## License
 

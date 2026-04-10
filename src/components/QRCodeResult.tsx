@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCopy } from "@fortawesome/free-solid-svg-icons";
 import {
-  buildHostedEmbedSnippet,
-  buildHostedImageUrl,
-  downloadFile,
-} from "./qrHelpers";
+  faDownload,
+  faUpload,
+  faPlus,
+} from "@fortawesome/free-solid-svg-icons";
+import { downloadFile, generateQRWithLogo } from "./qrHelpers";
 
 type QRCodeResultProps = {
   qrCodeUrl: string;
@@ -14,6 +14,9 @@ type QRCodeResultProps = {
   description: string;
   resetLabel: string;
   onReset: () => void;
+  qrText: string;
+  logoImage?: string;
+  onQrCodeUrlChange?: (nextQrCodeUrl: string) => void;
 };
 
 const QRCodeResult = ({
@@ -23,22 +26,102 @@ const QRCodeResult = ({
   description,
   resetLabel,
   onReset,
+  qrText,
+  logoImage = "/logo/url.png",
+  onQrCodeUrlChange,
 }: QRCodeResultProps) => {
-  const [copyStatus, setCopyStatus] = useState<string | null>(null);
-  const hostedImageUrl = buildHostedImageUrl(downloadFileName);
-  const hostedEmbedSnippet = buildHostedEmbedSnippet(downloadFileName);
-  const inlineEmbedSnippet = `<img src="${qrCodeUrl}" alt="Scan to open" width="220" height="220" />`;
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const buttonLogoSrc = logoImage;
 
-  const handleCopy = async (value: string, successMessage: string) => {
+  const handleLogoUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    await processLogoFile(file);
+  };
+
+  const processLogoFile = async (file: File) => {
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file");
+      return;
+    }
+
+    // Validate file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Please select an image smaller than 2MB");
+      return;
+    }
+
+    setIsGenerating(true);
     try {
-      // Keep all copy interactions on the async clipboard API so every export option behaves the same.
-      await navigator.clipboard.writeText(value);
-      setCopyStatus(successMessage);
-    } catch (error) {
-      console.error("Error copying text:", error);
-      setCopyStatus(
-        "Copy failed. You can still select and copy the text manually.",
+      // Create object URL for the uploaded logo
+      const logoObjectUrl = URL.createObjectURL(file);
+
+      // Generate QR code with logo
+      const qrWithLogoUrl = await generateQRWithLogo(
+        qrText,
+        logoObjectUrl,
+        qrCodeUrl,
       );
+
+      // Update the QR code URL
+      onQrCodeUrlChange?.(qrWithLogoUrl);
+
+      // Clean up the object URL
+      URL.revokeObjectURL(logoObjectUrl);
+    } catch (error) {
+      console.error("Error generating QR with logo:", error);
+      alert("Failed to add logo to QR code. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const processLogoUrl = async (nextLogoUrl: string) => {
+    setIsGenerating(true);
+    try {
+      const qrWithLogoUrl = await generateQRWithLogo(
+        qrText,
+        nextLogoUrl,
+        qrCodeUrl,
+      );
+      onQrCodeUrlChange?.(qrWithLogoUrl);
+    } catch (error) {
+      console.error("Error generating QR with logo:", error);
+      alert("Failed to add logo to QR code. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isGenerating) {
+      setIsDragOver(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+
+    if (isGenerating) return;
+
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 0) {
+      await processLogoFile(files[0]);
     }
   };
 
@@ -46,115 +129,78 @@ const QRCodeResult = ({
     downloadFile(qrCodeUrl, `${downloadFileName}.png`);
   };
 
-  const copyButtonLabel = "Copy to clipboard";
-
   return (
     <section className="qr-code-container" aria-live="polite">
       <h1>{title}</h1>
       <p>{description}</p>
 
       <div className="qr-code-wrapper">
-        <img src={qrCodeUrl} alt={title} className="qr-code-image" />
-
-        <div className="action-row">
-          <button type="button" onClick={handleDownloadQrCode}>
-            Download QR PNG
-          </button>
-          <button type="button" onClick={onReset}>
-            {resetLabel}
-          </button>
-        </div>
-      </div>
-
-      <div className="embed-panel upload-guide">
-        <h4>Quick upload guide</h4>
-        <p>1. Download the QR as a PNG from this page.</p>
-        <p>2. Upload it to your website's images folder or a CDN.</p>
-        <p>3. Copy the public image URL and paste it into your HTML `src`.</p>
-        <p>
-          4. Use the hosted embed code above anywhere you want the QR to appear.
-        </p>
-      </div>
-
-      <div className="embed-panel">
-        <h4>Image URL after upload</h4>
-        <p>
-          Once you upload <strong>{downloadFileName}.png</strong>, replace the
-          domain below with your real image URL.
-        </p>
-        <div className="inline-code-row">
-          <code>{hostedImageUrl}</code>
+        <div className="action-buttons">
           <button
             type="button"
-            className="icon-button"
-            onClick={() =>
-              handleCopy(
-                hostedImageUrl,
-                "Hosted image URL copied to clipboard.",
-              )
-            }
-            aria-label="Copy image URL"
-            title="Copy image URL"
+            className="image-button"
+            onClick={handleDownloadQrCode}
+            disabled={isGenerating}
+            title="Download QR PNG"
           >
-            <FontAwesomeIcon icon={faCopy} />
-            <span className="icon-button-label">{copyButtonLabel}</span>
+            <div className="image-button-icon">
+              <FontAwesomeIcon icon={faDownload} />
+            </div>
+            <span className="image-button-label">Download QR PNG</span>
           </button>
-        </div>
-      </div>
 
-      <div className="embed-panel">
-        <h4>Embed after uploading the PNG</h4>
-        <p>
-          Upload <strong>{downloadFileName}.png</strong> to your website or CDN,
-          then use:
-        </p>
-        <div className="inline-code-row">
-          <code>{hostedEmbedSnippet}</code>
           <button
             type="button"
-            className="icon-button"
-            onClick={() =>
-              handleCopy(
-                hostedEmbedSnippet,
-                "Hosted embed code copied to clipboard.",
-              )
-            }
-            aria-label="Copy hosted embed code"
-            title="Copy hosted embed code"
+            className="image-button"
+            onClick={onReset}
+            title={resetLabel}
           >
-            <FontAwesomeIcon icon={faCopy} />
-            <span className="icon-button-label">{copyButtonLabel}</span>
+            <div className="image-button-icon">
+              <FontAwesomeIcon icon={faPlus} />
+            </div>
+            <span className="image-button-label">{resetLabel}</span>
+          </button>
+
+          <button
+            id="add_button"
+            type="button"
+            className="image-button"
+            onClick={() => void processLogoUrl(buttonLogoSrc)}
+            disabled={isGenerating}
+            title="Add Logo"
+          >
+            <div className="image-button-icon">
+              <img src={buttonLogoSrc} alt="Add Logo" />
+            </div>
+            <span className="image-button-label">Add Logo</span>
           </button>
         </div>
-      </div>
 
-      <div className="embed-panel">
-        <h4>Embed immediately with the generated data URL</h4>
-        <div className="inline-code-row">
-        {/* This option skips hosting, but the generated HTML string can get very large. */}
-        <p className="embed-text">
-          This works right away, but the HTML is long, so hosting the PNG is
-          usually better.
-          </p>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={() =>
-              handleCopy(
-                inlineEmbedSnippet,
-                "Inline embed code copied to clipboard.",
-              )
-            }
-          aria-label="Copy inline embed code"
-          title="Copy inline embed code"
+        <div
+          className={`logo-upload-section ${isDragOver ? "drag-over" : ""}`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
         >
-          <FontAwesomeIcon icon={faCopy} />
-          <span className="icon-button-label">{copyButtonLabel}</span>
-        </button>
+          <label htmlFor="logo-upload" className="logo-upload-label">
+            <FontAwesomeIcon icon={faUpload} />
+            Upload your logo (optional)
+          </label>
+          <input
+            type="file"
+            id="logo-upload"
+            accept="image/*"
+            onChange={handleLogoUpload}
+            disabled={isGenerating}
+            style={{ display: "none" }}
+          />
+          <small>
+            {isDragOver
+              ? "Drop your logo here!"
+              : "Drag and drop a logo image, or click the Upload Logo button"}
+          </small>
         </div>
       </div>
-
-      {copyStatus && <p className="copy-status">{copyStatus}</p>}
     </section>
   );
 };

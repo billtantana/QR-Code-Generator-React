@@ -1,9 +1,16 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAddressCard, faFileArrowDown, faQrcode } from "@fortawesome/free-solid-svg-icons";
+import {
+  faAddressCard,
+  faFileArrowDown,
+  faQrcode,
+} from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
+import QrImage from "./QRImage";
 import { downloadFile, sanitizeFileName } from "./qrHelpers";
+import type { QrDirectionsData } from "./qrDirections";
+import useManagedQrCode from "./useManagedQrCode";
 
 type FormData = {
   name: string;
@@ -17,10 +24,17 @@ const initialFormData: FormData = {
   phone: "",
 };
 
-const VCardForm = () => {
+type VCardFormProps = {
+  onDirectionsChange?: (data: QrDirectionsData | null) => void;
+};
+
+const VCardForm = ({ onDirectionsChange }: VCardFormProps) => {
   const [formData, setFormData] = useState<FormData>(initialFormData);
-  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
-  const [downloadFileName, setDownloadFileName] = useState("contact-qr");
+  const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
+    useManagedQrCode({
+      initialDownloadFileName: "contact-qr",
+      onDirectionsChange,
+    });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -46,12 +60,12 @@ END:VCARD`;
     try {
       // Encode the vCard payload directly into the QR image scanners will read.
       const qrCodeDataUrl = await QRCode.toDataURL(vcardContent, {
+        errorCorrectionLevel: "H",
         margin: 1,
         width: 512,
       });
 
-      setQrCodeUrl(qrCodeDataUrl);
-      setDownloadFileName(`${safeName}-qr`);
+      updateQrCode(qrCodeDataUrl, `${safeName}-qr`);
     } catch (error) {
       console.error("Error generating QR code:", error);
     }
@@ -65,45 +79,57 @@ END:VCARD`;
 
   const handleReset = () => {
     setFormData(initialFormData);
-    setQrCodeUrl(null);
-    setDownloadFileName("contact-qr");
+    resetQrCode();
   };
+
+  const formContent = (
+    <section className="builder-intro">
+      <p className="builder-kicker">
+        <FontAwesomeIcon icon={faAddressCard} /> Contact Mode
+      </p>
+      <h2>Create a contact QR code</h2>
+      <p>
+        Fill in the contact details and we&apos;ll generate a QR code that can
+        be scanned to save the person directly, plus a downloadable `.vcf` file.
+      </p>
+      <div className="intro-points">
+        <span>
+          <FontAwesomeIcon icon={faQrcode} />
+          Scan to save the contact
+        </span>
+        <span>
+          <FontAwesomeIcon icon={faFileArrowDown} />
+          Downloads a `.vcf` automatically
+        </span>
+      </div>
+    </section>
+  );
 
   if (qrCodeUrl) {
     return (
-      <QRCodeResult
-        qrCodeUrl={qrCodeUrl}
-        downloadFileName={downloadFileName}
-        title="vCard QR code ready"
-        description="Scan it to import the contact, or download it as a PNG for another site."
-        resetLabel="Start a new contact"
-        onReset={handleReset}
-      />
+      <div className="vcard-layout">
+        {formContent}
+
+        <QRCodeResult
+          qrCodeUrl={qrCodeUrl}
+          downloadFileName={downloadFileName}
+          title="vCard QR code ready"
+          description="Scan it to import the contact, or download it as a PNG for another site."
+          resetLabel="Start a new contact"
+          onReset={handleReset}
+          qrText={generateVCard(formData)}
+          logoImage="/logo/vcard.png"
+          onQrCodeUrlChange={updateQrCode}
+        />
+
+        <QrImage qrCodeUrl={qrCodeUrl} />
+      </div>
     );
   }
 
   return (
     <div className="vcard-layout">
-      <section className="builder-intro">
-        <p className="builder-kicker">
-          <FontAwesomeIcon icon={faAddressCard} /> Contact Mode
-        </p>
-        <h2>Create a contact QR code</h2>
-        <p>
-          Fill in the contact details and we&apos;ll generate a QR code that can be
-          scanned to save the person directly, plus a downloadable `.vcf` file.
-        </p>
-        <div className="intro-points">
-          <span>
-            <FontAwesomeIcon icon={faQrcode} />
-            Scan to save the contact
-          </span>
-          <span>
-            <FontAwesomeIcon icon={faFileArrowDown} />
-            Downloads a `.vcf` automatically
-          </span>
-        </div>
-      </section>
+      {formContent}
 
       <form onSubmit={handleSubmit} className="v-card-form">
         <label htmlFor="name">Name</label>
@@ -138,6 +164,8 @@ END:VCARD`;
 
         <button type="submit">Generate vCard + QR</button>
       </form>
+
+      <QrImage qrCodeUrl={qrCodeUrl} />
     </div>
   );
 };
