@@ -4,8 +4,15 @@ import {
   faDownload,
   faUpload,
   faPlus,
+  faPalette,
 } from "@fortawesome/free-solid-svg-icons";
-import { downloadFile, generateQRWithLogo } from "./qrHelpers";
+import { ColorPicker, useColor } from "react-color-palette";
+import "react-color-palette/css";
+import {
+  downloadFile,
+  generateQRCodeDataUrl,
+  generateQRWithLogo,
+} from "../utils/qrHelpers";
 
 type QRCodeResultProps = {
   qrCodeUrl: string;
@@ -19,6 +26,7 @@ type QRCodeResultProps = {
   onQrCodeUrlChange?: (nextQrCodeUrl: string) => void;
 };
 
+// Provides the actions for downloading, recoloring, and adding logos to a QR code.
 const QRCodeResult = ({
   qrCodeUrl,
   downloadFileName,
@@ -32,8 +40,43 @@ const QRCodeResult = ({
 }: QRCodeResultProps) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
+  const [activeLogoUrl, setActiveLogoUrl] = useState<string | null>(null);
+  const [color, setColor] = useColor("#000000");
+
   const buttonLogoSrc = logoImage;
 
+  // Regenerates the QR image with the currently selected color and optional logo.
+  const applyQrStyle = async (nextColorHex: string, nextLogoUrl?: string) => {
+    const qrWithStyle = nextLogoUrl
+      ? await generateQRWithLogo(qrText, nextLogoUrl, undefined, 512, nextColorHex)
+      : await generateQRCodeDataUrl(qrText, { colorDark: nextColorHex, size: 512 });
+
+    onQrCodeUrlChange?.(qrWithStyle);
+  };
+
+  // Reads an uploaded image file into a data URL so it can be drawn into the QR.
+  const readFileAsDataUrl = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          resolve(reader.result);
+          return;
+        }
+
+        reject(new Error("Failed to read uploaded image"));
+      };
+
+      reader.onerror = () => {
+        reject(new Error("Failed to read uploaded image"));
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+  // Handles file input selection and hands the chosen logo off for processing.
   const handleLogoUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -43,6 +86,7 @@ const QRCodeResult = ({
     await processLogoFile(file);
   };
 
+  // Validates and applies an uploaded image as the QR logo overlay.
   const processLogoFile = async (file: File) => {
     // Validate file type
     if (!file.type.startsWith("image/")) {
@@ -58,21 +102,9 @@ const QRCodeResult = ({
 
     setIsGenerating(true);
     try {
-      // Create object URL for the uploaded logo
-      const logoObjectUrl = URL.createObjectURL(file);
-
-      // Generate QR code with logo
-      const qrWithLogoUrl = await generateQRWithLogo(
-        qrText,
-        logoObjectUrl,
-        qrCodeUrl,
-      );
-
-      // Update the QR code URL
-      onQrCodeUrlChange?.(qrWithLogoUrl);
-
-      // Clean up the object URL
-      URL.revokeObjectURL(logoObjectUrl);
+      const nextLogoUrl = await readFileAsDataUrl(file);
+      await applyQrStyle(color.hex, nextLogoUrl);
+      setActiveLogoUrl(nextLogoUrl);
     } catch (error) {
       console.error("Error generating QR with logo:", error);
       alert("Failed to add logo to QR code. Please try again.");
@@ -81,15 +113,12 @@ const QRCodeResult = ({
     }
   };
 
+  // Applies one of the built-in logo images without requiring a file upload.
   const processLogoUrl = async (nextLogoUrl: string) => {
     setIsGenerating(true);
     try {
-      const qrWithLogoUrl = await generateQRWithLogo(
-        qrText,
-        nextLogoUrl,
-        qrCodeUrl,
-      );
-      onQrCodeUrlChange?.(qrWithLogoUrl);
+      await applyQrStyle(color.hex, nextLogoUrl);
+      setActiveLogoUrl(nextLogoUrl);
     } catch (error) {
       console.error("Error generating QR with logo:", error);
       alert("Failed to add logo to QR code. Please try again.");
@@ -98,6 +127,7 @@ const QRCodeResult = ({
     }
   };
 
+  // Enables the drag-over state for the upload area while a logo is dragged in.
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -106,12 +136,14 @@ const QRCodeResult = ({
     }
   };
 
+  // Removes the drag-over styling when the dragged file leaves the upload area.
   const handleDragLeave = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragOver(false);
   };
 
+  // Accepts a dropped image file and applies it as the QR logo when possible.
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -125,8 +157,24 @@ const QRCodeResult = ({
     }
   };
 
+  // Downloads the currently displayed QR image as a PNG file.
   const handleDownloadQrCode = () => {
     downloadFile(qrCodeUrl, `${downloadFileName}.png`);
+  };
+
+  // Updates the QR preview whenever the user changes the selected QR color.
+  const handleColorChange = async (nextColor: typeof color) => {
+    setColor(nextColor);
+    setIsGenerating(true);
+
+    try {
+      await applyQrStyle(nextColor.hex, activeLogoUrl ?? undefined);
+    } catch (error) {
+      console.error("Error applying QR color:", error);
+      alert("Failed to update QR color. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -174,7 +222,31 @@ const QRCodeResult = ({
             </div>
             <span className="image-button-label">Add Logo</span>
           </button>
+
+          <button
+            id="color-picker"
+            type="button"
+            title="Add Color"
+            className="image-button"
+            onClick={() => setIsColorPickerOpen((current) => !current)}
+            disabled={isGenerating}
+          >
+            <div className="image-button-icon">
+              <FontAwesomeIcon icon={faPalette} />
+            </div>
+            <span className="image-button-label">Add Color</span>
+          </button>
         </div>
+
+        {isColorPickerOpen ? (
+          <div className="color-picker-panel">
+            <div className="color-picker-header">
+              <span className="color-picker-label">QR color</span>
+              <span className="color-picker-value">{color.hex}</span>
+            </div>
+            <ColorPicker color={color} onChange={handleColorChange} hideInput={["rgb", "hsv"]} />
+          </div>
+        ) : null}
 
         <div
           className={`logo-upload-section ${isDragOver ? "drag-over" : ""}`}

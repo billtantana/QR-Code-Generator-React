@@ -8,9 +8,9 @@ import {
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { downloadFile, sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { downloadFile, sanitizeFileName } from "../utils/qrHelpers";
 
 type FormData = {
   name: string;
@@ -28,6 +28,7 @@ type VCardFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects contact details and generates both a QR code and a downloadable vCard.
 const VCardForm = ({ onDirectionsChange }: VCardFormProps) => {
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -36,6 +37,7 @@ const VCardForm = ({ onDirectionsChange }: VCardFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates whichever contact field the user just edited.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -44,6 +46,7 @@ const VCardForm = ({ onDirectionsChange }: VCardFormProps) => {
     }));
   };
 
+  // Converts the contact form values into a vCard payload scanners can import.
   const generateVCard = (data: FormData): string => `BEGIN:VCARD
 VERSION:3.0
 FN:${data.name}
@@ -51,6 +54,7 @@ EMAIL:${data.email}
 TEL:${data.phone}
 END:VCARD`;
 
+  // Generates the QR image, then downloads the matching .vcf file for direct import.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -77,6 +81,7 @@ END:VCARD`;
     URL.revokeObjectURL(url);
   };
 
+  // Clears the contact form and removes the current QR output.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -114,7 +119,7 @@ END:VCARD`;
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="vCard QR code ready"
-          description="Scan it to import the contact, or download it as a PNG for another site."
+          description="Make it yours — add a logo, choose your colors, and scan to save the contact directly to your phone or device."
           resetLabel="Start a new contact"
           onReset={handleReset}
           qrText={generateVCard(formData)}

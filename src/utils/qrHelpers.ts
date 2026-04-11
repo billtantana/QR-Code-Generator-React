@@ -1,5 +1,11 @@
-import QRCode from 'qrcode';
+import QRCode from "qrcode";
 
+type GenerateQrOptions = {
+  colorDark?: string;
+  size?: number;
+};
+
+// Converts user-provided labels into safe, readable filenames.
 export const sanitizeFileName = (value: string) =>
   value
     .trim()
@@ -7,12 +13,15 @@ export const sanitizeFileName = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "qr-code";
 
+// Builds the placeholder hosted image URL shown in the embed helper UI.
 export const buildHostedImageUrl = (fileName: string) =>
   `https://your-domain.com/images/${fileName}.png`;
 
+// Generates a ready-to-paste HTML snippet that points at the hosted QR image.
 export const buildHostedEmbedSnippet = (fileName: string) =>
   `<img src="${buildHostedImageUrl(fileName)}" alt="Scan to open" width="220" height="220" />`;
 
+// Triggers a browser download for data URLs or blob URLs.
 export const downloadFile = (href: string, fileName: string) => {
   // Reuse a temporary anchor so both blob URLs and data URLs download consistently.
   const link = document.createElement("a");
@@ -23,25 +32,42 @@ export const downloadFile = (href: string, fileName: string) => {
   document.body.removeChild(link);
 };
 
-// Generate QR code with optional logo overlay
+// Creates a QR code image as a data URL with consistent sizing and colors.
+export const generateQRCodeDataUrl = async (
+  text: string,
+  { colorDark = "#000000", size = 512 }: GenerateQrOptions = {},
+) =>
+  QRCode.toDataURL(text, {
+    errorCorrectionLevel: "H",
+    margin: 1,
+    width: size,
+    color: {
+      dark: colorDark,
+      light: "#FFFFFF",
+    },
+  });
+
+// Generates a QR image and optionally composites a centered logo on top of it.
 export const generateQRWithLogo = async (
   text: string,
   logoUrl?: string,
   baseQrUrl?: string,
-  size: number = 512
+  size: number = 512,
+  colorDark: string = "#000000",
 ): Promise<string> => {
   return new Promise((resolve, reject) => {
-    const qrCanvas = document.createElement('canvas');
-    const qrCtx = qrCanvas.getContext('2d');
+    const qrCanvas = document.createElement("canvas");
+    const qrCtx = qrCanvas.getContext("2d");
 
     if (!qrCtx) {
-      reject(new Error('Could not get canvas context'));
+      reject(new Error("Could not get canvas context"));
       return;
     }
 
     qrCanvas.width = size;
     qrCanvas.height = size;
 
+    // Finishes the QR image by drawing the uploaded or built-in logo over the center.
     const continueWithLogo = () => {
       if (!logoUrl) {
         resolve(qrCanvas.toDataURL());
@@ -50,14 +76,14 @@ export const generateQRWithLogo = async (
 
       try {
         const logoImg = new Image();
-        logoImg.crossOrigin = 'anonymous';
+        logoImg.crossOrigin = "anonymous";
 
         logoImg.onload = () => {
-          const finalCanvas = document.createElement('canvas');
-          const finalCtx = finalCanvas.getContext('2d');
+          const finalCanvas = document.createElement("canvas");
+          const finalCtx = finalCanvas.getContext("2d");
 
           if (!finalCtx) {
-            reject(new Error('Could not get final canvas context'));
+            reject(new Error("Could not get final canvas context"));
             return;
           }
 
@@ -69,7 +95,7 @@ export const generateQRWithLogo = async (
           const x = (size - logoSize) / 2;
           const y = (size - logoSize) / 2;
 
-          finalCtx.fillStyle = 'white';
+          finalCtx.fillStyle = "white";
           finalCtx.fillRect(x - 2, y - 2, logoSize + 4, logoSize + 4);
           finalCtx.drawImage(logoImg, x, y, logoSize, logoSize);
 
@@ -77,7 +103,7 @@ export const generateQRWithLogo = async (
         };
 
         logoImg.onerror = () => {
-          reject(new Error('Failed to load logo image'));
+          reject(new Error("Failed to load logo image"));
         };
 
         logoImg.src = logoUrl;
@@ -88,7 +114,7 @@ export const generateQRWithLogo = async (
 
     if (baseQrUrl) {
       const baseQrImg = new Image();
-      baseQrImg.crossOrigin = 'anonymous';
+      baseQrImg.crossOrigin = "anonymous";
 
       baseQrImg.onload = () => {
         qrCtx.drawImage(baseQrImg, 0, 0, size, size);
@@ -96,7 +122,7 @@ export const generateQRWithLogo = async (
       };
 
       baseQrImg.onerror = () => {
-        reject(new Error('Failed to load base QR image'));
+        reject(new Error("Failed to load base QR image"));
       };
 
       baseQrImg.src = baseQrUrl;
@@ -107,9 +133,13 @@ export const generateQRWithLogo = async (
       qrCanvas,
       text,
       {
-        errorCorrectionLevel: 'H',
+        errorCorrectionLevel: "H",
         margin: 1,
         width: size,
+        color: {
+          dark: colorDark,
+          light: "#FFFFFF",
+        },
       },
       (error) => {
         if (error) {
@@ -118,7 +148,7 @@ export const generateQRWithLogo = async (
         }
 
         continueWithLogo();
-      }
+      },
     );
   });
 };

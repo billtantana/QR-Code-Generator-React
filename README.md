@@ -1,8 +1,19 @@
 # QR Code Generator React
 
-A React + TypeScript + Vite app for generating downloadable QR codes for links, contacts, events, messages, payments, WiFi access, and map destinations.
+QR Code Generator React is a React + TypeScript + Vite app for creating branded QR codes from a single interface. It supports common sharing workflows like URLs, contact cards, events, messaging, payments, WiFi access, and map destinations, then lets you preview, customize, and download the result as a PNG.
 
-The app now includes 12 QR generator modes from one interface:
+## Highlights
+
+- 12 QR generator modes in one app
+- Live QR preview with downloadable PNG output
+- Built-in center-logo action for each QR type
+- Custom logo upload with drag-and-drop support
+- QR color customization with a color picker
+- Embed helpers for hosted image URLs and HTML snippets
+- Auto-download support for `.vcf` and `.ics` companion files where relevant
+- Responsive landing page sections for discovery and onboarding
+
+## Supported QR Types
 
 - Website URL
 - vCard contact
@@ -10,221 +21,183 @@ The app now includes 12 QR generator modes from one interface:
 - Calendar event
 - Email
 - Phone call
-- Maps location
 - SMS
 - WhatsApp
 - WiFi
 - Bitcoin
 - PayPal
+- Maps location
 
-## Features
+## How It Works
 
-- Generate QR codes from multiple content types in a single app
-- Download every generated QR code as a PNG
-- Add a built-in mode icon to the center of the QR code
-- Upload a custom logo with click-to-upload or drag and drop
-- Copy a hosted image URL example for uploaded QR assets
-- Copy a hosted HTML embed snippet
-- Copy an inline HTML embed snippet using the generated data URL
-- Automatic `.vcf` download for contact QR codes
-- Automatic `.ics` download for event QR codes
-- Animated QR preview panel with placeholder artwork
-- Responsive React UI with branded icon-based mode switching
+1. Pick a QR type from the icon-based switcher.
+2. Fill in the form fields for that content type.
+3. Generate the QR code and preview it instantly.
+4. Download the QR as a PNG.
+5. Optionally add a built-in icon, upload your own logo, or change the QR color.
+6. Copy hosted image or embed examples if you want to place the QR on a website.
 
-## Supported QR Types
+## QR Mode Notes
 
-### Website
+### URL
+Generates a QR code for any website link and supports a cleaner export filename.
 
-Generate a QR code for any URL. You can optionally add a label that is only used for the exported filename.
+### vCard
+Builds a contact QR code and also downloads a matching `.vcf` file.
 
-### vCard Contact
-
-Creates a QR code from:
-
-- name
-- email
-- phone
-
-This mode also downloads a matching `.vcf` file automatically.
-
-### Plain Text
-
-Encodes any freeform text into a QR code.
+### Text
+Encodes freeform text directly into a QR code.
 
 ### Event
-
-Creates an event QR code from:
-
-- optional filename label
-- event name
-- location
-- start date and time
-- end date and time
-- description
-
-This mode also downloads a matching `.ics` calendar file automatically.
+Builds a calendar event QR code and also downloads a matching `.ics` file.
 
 ### Email
-
-Builds a `mailto:` QR code with:
-
-- email address
-- optional subject
-- optional message body
+Creates a `mailto:` QR code with optional subject and body fields.
 
 ### Phone
-
-Builds a `tel:` QR code that opens the dialer with a phone number.
-
-### Maps
-
-Builds a Google Maps search URL from:
-
-- optional filename label
-- destination name
-- street address
-- city
-- state or region
-- postal code
-- country
+Creates a `tel:` QR code for quick dialing.
 
 ### SMS
-
-Builds an SMS QR code with:
-
-- phone number
-- optional pre-filled message
+Creates an SMS QR code with an optional pre-filled message.
 
 ### WhatsApp
-
-Builds a WhatsApp chat QR code with:
-
-- phone number
-- optional pre-filled message
+Creates a WhatsApp chat QR code with an optional pre-filled message.
 
 ### WiFi
-
-Builds a WiFi connection QR code with:
-
-- network name
-- password
-- security type: `WPA`, `WEP`, or `nopass`
+Creates a QR code for WiFi credentials using `WPA`, `WEP`, or `nopass`.
 
 ### Bitcoin
-
-Builds a Bitcoin payment QR code with:
-
-- wallet address
-- optional amount
-- optional label
-- optional message
+Creates a Bitcoin payment QR code with optional payment metadata.
 
 ### PayPal
+Creates a PayPal payment QR code with email, amount, currency, and item details.
 
-Builds a PayPal payment QR code with:
+### Maps
+Builds a Google Maps search URL from destination details.
 
-- PayPal email
-- optional amount
-- currency
-- optional item name
+## Customization and Export
 
-## Shared QR Workflow
+After generating a QR code, the app provides:
 
-After generating any QR code, the app provides:
-
-- a live QR preview
 - PNG download
-- a reset action for starting a new code
-- an "Add Logo" action using the mode's built-in icon
-- custom logo upload support
-- drag-and-drop logo support
-- copy-to-clipboard helpers for embed workflows
+- Reset/start-over action
+- Add Logo using the built-in icon for the active mode
+- Upload your own logo image
+- Drag-and-drop logo support
+- QR color customization
+- Copy-to-clipboard helpers for embed workflows
 
-The embed guidance includes:
+The embed section includes:
 
-- a sample hosted image URL
-- a sample hosted `<img>` snippet for a PNG you upload to your site or CDN
-- an inline `<img>` snippet that uses the generated data URL directly
+- A sample hosted image URL
+- A sample hosted `<img>` snippet for a PNG uploaded to your site or CDN
+- An inline `<img>` snippet that uses the generated data URL directly
 
 ## Tech Stack
 
 - React 19
 - TypeScript
 - Vite
-- QRCode
+- `qrcode`
 - Font Awesome React
+- `react-color-palette`
 
 ## Getting Started
 
-### 1. Install dependencies
+### Prerequisites
+
+- Node.js 20 or newer is recommended
+- npm 10 or newer is recommended
+
+### Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Start the development server
+### Start the development server
 
 ```bash
 npm run dev
 ```
 
-### 3. Build for production
+### Build for production
 
 ```bash
 npm run build
 ```
 
-### 4. Preview the production build
+### Preview the production build
 
 ```bash
 npm run preview
 ```
 
-## Scripts
+## Available Scripts
 
-- `npm run dev` starts the Vite development server
-- `npm run build` runs TypeScript compilation and creates the production build
+- `npm run dev` starts the Vite dev server
+- `npm run build` runs TypeScript compilation and builds the production bundle
 - `npm run lint` runs ESLint
-- `npm run preview` previews the production build locally
+- `npm run preview` serves the production build locally
+
+## Verification
+
+- There is currently no automated test suite in the project
+- `npm run lint` is the main code-quality check
+- `npm run build` is the best way to verify the production bundle still compiles
 
 ## Project Structure
 
 ```text
+public/
+  favicon.png
+  images/
+  logo/
+
 src/
   components/
     BitcoinForm.tsx
     Directions.tsx
     EmailForm.tsx
     EventForm.tsx
+    Footer.tsx
+    GeneratorSwitcher.tsx
+    Header.tsx
+    HowToUse.tsx
     MapsForm.tsx
     PaypalForm.tsx
     PhoneForm.tsx
     QRCodeResult.tsx
     QRImage.tsx
+    QRModes.tsx
     SmsForm.tsx
     TextForm.tsx
     UrlForm.tsx
-    useManagedQrCode.ts
     VCardForm.tsx
     WhatsappForm.tsx
     WifiForm.tsx
+  hooks/
+    useManagedQrCode.ts
+  utils/
     qrDirections.ts
     qrHelpers.ts
-  App.tsx
   App.css
+  App.tsx
   main.tsx
-public/
-  favicon.png
-  logo/
+  react-color-palette-css.d.ts
 ```
 
-## Notes
+## Implementation Notes
 
-- Hosted image and embed examples use the placeholder domain `https://your-domain.com`. Replace that with your real public asset URL after uploading the PNG.
-- The footer social links currently point to general platform homepages. Update them if you want them to link to real profiles or brand accounts.
-- QR codes are generated client-side and exported as PNG data URLs in the browser.
-- Logo uploads accept image files and currently enforce a 2 MB maximum size.
+- QR codes are generated client-side in the browser.
+- Downloads are delivered as PNG files using data URLs.
+- Hosted image examples use `https://your-domain.com/images/...` as a placeholder.
+- Custom logo uploads currently accept image files up to 2 MB.
+- The app includes branded illustration and logo assets under `public/images` and `public/logo`.
+- Several app assets are referenced with root-relative paths such as `/images/...` and `/logo/...`.
+- The current Vite config does not set a custom `base`, so the app is easiest to deploy at the site root.
+- If you need to deploy under a subpath, update the Vite `base` setting and confirm static asset paths still resolve correctly.
 
 ## License
 
-This project is private unless you choose to add a license.
+This project is currently private unless you choose to add a license.

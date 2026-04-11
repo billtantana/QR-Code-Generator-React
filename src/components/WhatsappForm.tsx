@@ -5,9 +5,9 @@ import { faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type WhatsappFormData = {
   title: string;
@@ -25,6 +25,7 @@ type WhatsappFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects WhatsApp chat details and generates a QR code for that chat link.
 const WhatsappForm = ({ onDirectionsChange }: WhatsappFormProps) => {
   const [formData, setFormData] = useState<WhatsappFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -33,6 +34,7 @@ const WhatsappForm = ({ onDirectionsChange }: WhatsappFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the WhatsApp form field the user most recently edited.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -41,6 +43,7 @@ const WhatsappForm = ({ onDirectionsChange }: WhatsappFormProps) => {
     }));
   };
 
+  // Builds a wa.me link with an optional prefilled message.
   const generateWhatsappUri = (data: WhatsappFormData): string => {
     let uri = `https://wa.me/${data.phone.replace(/\s+/g, '').replace(/^\+/, '')}`;
     if (data.message) {
@@ -49,6 +52,7 @@ const WhatsappForm = ({ onDirectionsChange }: WhatsappFormProps) => {
     return uri;
   };
 
+  // Converts the WhatsApp link into a QR image and updates the result state.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -68,6 +72,7 @@ const WhatsappForm = ({ onDirectionsChange }: WhatsappFormProps) => {
     }
   };
 
+  // Clears the WhatsApp form and removes the generated QR preview.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -104,7 +109,7 @@ const WhatsappForm = ({ onDirectionsChange }: WhatsappFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="WhatsApp QR code ready"
-          description="Scan it to open WhatsApp chat with the pre-filled message."
+          description="Make it yours — add a logo, choose your colors, and scan to open a WhatsApp chat with the message pre-filled and ready to send."
           resetLabel="Start a new WhatsApp"
           onReset={handleReset}
           qrText={generateWhatsappUri(formData)}

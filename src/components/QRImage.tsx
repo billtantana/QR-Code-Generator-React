@@ -4,6 +4,7 @@ type QRImageProps = {
   qrCodeUrl?: string | null;
 };
 
+// Displays the QR preview area and animates the reveal when a new code is created.
 function QRImage({ qrCodeUrl }: QRImageProps) {
   const [isAnimating, setIsAnimating] = useState(false);
   const [qrReady, setQrReady] = useState(false);
@@ -55,11 +56,16 @@ function QRImage({ qrCodeUrl }: QRImageProps) {
       <div ref={containerRef} className="qr-image-container">
         <img
           src={displayedQrCodeUrl || "/logo/qr-image.png"}
-          className={`qr-image ${isAnimating ? 'blurred' : ''}`}
+          className={`qr-image ${isAnimating ? "blurred" : ""}`}
           alt={displayedQrCodeUrl ? "Generated QR code" : "QR code placeholder"}
         />
-        <img src="/logo/black-bar.png" className={`black-bar ${isAnimating ? 'animating' : ''}`} />
+        <img
+          src="/logo/black-bar.png"
+          className={`black-bar ${isAnimating ? "animating" : ""}`}
+        />
       </div>
+
+      <h4>SCAN ME</h4>
     </div>
   );
 }

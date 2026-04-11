@@ -4,9 +4,9 @@ import { faPhone, faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type PhoneFormData = {
   title: string;
@@ -22,6 +22,7 @@ type PhoneFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects a phone number and generates a QR code that opens the dialer.
 const PhoneForm = ({ onDirectionsChange }: PhoneFormProps) => {
   const [formData, setFormData] = useState<PhoneFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -30,6 +31,7 @@ const PhoneForm = ({ onDirectionsChange }: PhoneFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the title or phone number as the user types.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -38,10 +40,12 @@ const PhoneForm = ({ onDirectionsChange }: PhoneFormProps) => {
     }));
   };
 
+  // Normalizes the number into a tel URI that mobile devices can open directly.
   const generatePhoneUri = (phone: string): string => {
     return `tel:${phone.replace(/\s+/g, '')}`;
   };
 
+  // Converts the tel URI into a QR image and updates the preview state.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -61,6 +65,7 @@ const PhoneForm = ({ onDirectionsChange }: PhoneFormProps) => {
     }
   };
 
+  // Resets the phone form and clears the generated QR.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -97,7 +102,7 @@ const PhoneForm = ({ onDirectionsChange }: PhoneFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="Phone QR code ready"
-          description="Scan it to initiate a phone call to this number."
+          description="Make it yours — add a logo, choose your colors, and scan to call this number instantly."
           resetLabel="Start a new phone"
           onReset={handleReset}
           qrText={generatePhoneUri(formData.phone)}

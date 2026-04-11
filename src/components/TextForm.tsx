@@ -4,9 +4,9 @@ import { faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type TextFormData = {
   title: string;
@@ -22,6 +22,7 @@ type TextFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects plain text content and turns it into a reusable QR image.
 const TextForm = ({ onDirectionsChange }: TextFormProps) => {
   const [formData, setFormData] = useState<TextFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -30,6 +31,7 @@ const TextForm = ({ onDirectionsChange }: TextFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the title or text field in local form state.
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
@@ -40,6 +42,7 @@ const TextForm = ({ onDirectionsChange }: TextFormProps) => {
     }));
   };
 
+  // Encodes the submitted text into a QR image for preview and download.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -58,6 +61,7 @@ const TextForm = ({ onDirectionsChange }: TextFormProps) => {
     }
   };
 
+  // Restores the text form to its initial values.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -94,7 +98,7 @@ const TextForm = ({ onDirectionsChange }: TextFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="Text QR code ready"
-          description="Scan it to view the text content."
+          description="Make it yours — add a logo, choose your colors, and scan to read the text content instantly."
           resetLabel="Start a new text"
           onReset={handleReset}
           qrText={formData.text}

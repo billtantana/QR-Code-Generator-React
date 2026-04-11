@@ -4,9 +4,9 @@ import { faMessage, faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type SmsFormData = {
   title: string;
@@ -24,6 +24,7 @@ type SmsFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects SMS details and generates a QR code that opens a text message draft.
 const SmsForm = ({ onDirectionsChange }: SmsFormProps) => {
   const [formData, setFormData] = useState<SmsFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -32,6 +33,7 @@ const SmsForm = ({ onDirectionsChange }: SmsFormProps) => {
       onDirectionsChange,
     });
 
+  // Keeps the local SMS form state in sync with the latest field changes.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -40,6 +42,7 @@ const SmsForm = ({ onDirectionsChange }: SmsFormProps) => {
     }));
   };
 
+  // Builds an sms URI with an optional prefilled message body.
   const generateSmsUri = (data: SmsFormData): string => {
     let uri = `sms:${data.phone.replace(/\s+/g, '')}`;
     if (data.message) {
@@ -48,6 +51,7 @@ const SmsForm = ({ onDirectionsChange }: SmsFormProps) => {
     return uri;
   };
 
+  // Encodes the SMS URI into a QR image for preview and download.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -67,6 +71,7 @@ const SmsForm = ({ onDirectionsChange }: SmsFormProps) => {
     }
   };
 
+  // Restores the SMS form to its initial values and removes the QR.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -103,7 +108,7 @@ const SmsForm = ({ onDirectionsChange }: SmsFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="SMS QR code ready"
-          description="Scan it to open SMS composer with the pre-filled message."
+          description="Make it yours — add a logo, choose your colors, and scan to open your SMS app with the message ready to send."
           resetLabel="Start a new SMS"
           onReset={handleReset}
           qrText={generateSmsUri(formData)}

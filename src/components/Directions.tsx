@@ -5,13 +5,14 @@ import { useState } from "react";
 import {
   buildHostedEmbedSnippet,
   buildHostedImageUrl,
-} from "./qrHelpers";
+} from "../utils/qrHelpers";
 
 type DirectionsProps = {
   downloadFileName: string;
   qrCodeUrl: string;
 };
 
+// Shows copyable URL and embed instructions for the generated QR image.
 function Directions({ downloadFileName, qrCodeUrl }: DirectionsProps) {
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const hostedImageUrl = buildHostedImageUrl(downloadFileName);
@@ -20,6 +21,7 @@ function Directions({ downloadFileName, qrCodeUrl }: DirectionsProps) {
 
   const copyButtonLabel = "Copy to clipboard";
 
+  // Copies a helper value and reports whether the clipboard action succeeded.
   const handleCopy = async (value: string, successMessage: string) => {
     try {
       // Keep all copy interactions on the async clipboard API so every export option behaves the same.

@@ -8,9 +8,9 @@ import {
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { downloadFile, sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { downloadFile, sanitizeFileName } from "../utils/qrHelpers";
 
 type EventFormData = {
   title: string;
@@ -34,8 +34,10 @@ type EventFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Pads date parts so generated calendar timestamps always use two digits.
 const padNumber = (value: number) => value.toString().padStart(2, "0");
 
+// Converts a local datetime input value into the UTC timestamp format ICS expects.
 const toUtcDateTime = (value: string) => {
   const date = new Date(value);
 
@@ -46,6 +48,7 @@ const toUtcDateTime = (value: string) => {
   )}Z`;
 };
 
+// Escapes special characters so freeform text stays valid inside the ICS file.
 const escapeIcsText = (value: string) =>
   value
     .replace(/\\/g, "\\\\")
@@ -53,6 +56,7 @@ const escapeIcsText = (value: string) =>
     .replace(/,/g, "\\,")
     .replace(/;/g, "\\;");
 
+// Builds the full calendar event payload used for both the QR code and .ics download.
 const buildEventIcs = (data: EventFormData) => {
   const now = new Date();
   const timeStamp = `${now.getUTCFullYear()}${padNumber(
@@ -77,6 +81,7 @@ END:VEVENT
 END:VCALENDAR`;
 };
 
+// Collects event details and generates a scannable calendar entry.
 const EventForm = ({ onDirectionsChange }: EventFormProps) => {
   const [formData, setFormData] = useState<EventFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -85,6 +90,7 @@ const EventForm = ({ onDirectionsChange }: EventFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the event field the user just changed.
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
@@ -95,6 +101,7 @@ const EventForm = ({ onDirectionsChange }: EventFormProps) => {
     }));
   };
 
+  // Generates the event QR and downloads the same event as an .ics file.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -119,6 +126,7 @@ const EventForm = ({ onDirectionsChange }: EventFormProps) => {
     URL.revokeObjectURL(url);
   };
 
+  // Resets the event builder back to its empty starting state.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -155,7 +163,7 @@ const EventForm = ({ onDirectionsChange }: EventFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="Event QR code ready"
-          description="Scan it to open the event details in a compatible calendar app, or download it as a PNG."
+          description="Make it yours — add a logo, choose your colors, and scan to save the event straight to your calendar app."
           resetLabel="Start a new event"
           onReset={handleReset}
           qrText={buildEventIcs(formData)}

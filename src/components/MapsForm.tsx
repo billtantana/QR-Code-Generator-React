@@ -4,9 +4,9 @@ import { faLocationDot, faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type MapsFormData = {
   title: string;
@@ -32,6 +32,7 @@ type MapsFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects destination details and generates a QR code that opens a map search.
 const MapsForm = ({ onDirectionsChange }: MapsFormProps) => {
   const [formData, setFormData] = useState<MapsFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -40,6 +41,7 @@ const MapsForm = ({ onDirectionsChange }: MapsFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the location field the user has just changed.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -48,6 +50,7 @@ const MapsForm = ({ onDirectionsChange }: MapsFormProps) => {
     }));
   };
 
+  // Joins the destination parts into a single Google Maps search URL.
   const buildMapsUrl = () => {
     const addressParts = [
       formData.destinationName,
@@ -62,6 +65,7 @@ const MapsForm = ({ onDirectionsChange }: MapsFormProps) => {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   };
 
+  // Generates the maps QR image from the current destination details.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -83,6 +87,7 @@ const MapsForm = ({ onDirectionsChange }: MapsFormProps) => {
     }
   };
 
+  // Clears the location form and removes the active QR output.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -122,7 +127,7 @@ const MapsForm = ({ onDirectionsChange }: MapsFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="Maps QR code ready"
-          description="Scan it to open the destination in Google Maps or another compatible maps app."
+          description="Make it yours — add a logo, choose your colors, and scan to open the destination in Google Maps or your preferred maps app."
           resetLabel="Start a new location"
           onReset={handleReset}
           qrText={mapsUrl}

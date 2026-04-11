@@ -5,9 +5,9 @@ import { faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type PaypalFormData = {
   title: string;
@@ -29,6 +29,7 @@ type PaypalFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects PayPal payment details and generates a QR code for the checkout link.
 const PaypalForm = ({ onDirectionsChange }: PaypalFormProps) => {
   const [formData, setFormData] = useState<PaypalFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -37,6 +38,7 @@ const PaypalForm = ({ onDirectionsChange }: PaypalFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the PayPal form values as users edit the payment details.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -45,6 +47,7 @@ const PaypalForm = ({ onDirectionsChange }: PaypalFormProps) => {
     }));
   };
 
+  // Builds the PayPal payment URL with the optional amount and item metadata.
   const generatePaypalUri = (data: PaypalFormData): string => {
     let uri = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(data.email)}`;
 
@@ -55,6 +58,7 @@ const PaypalForm = ({ onDirectionsChange }: PaypalFormProps) => {
     return uri;
   };
 
+  // Encodes the PayPal checkout URL into a QR image and updates the preview.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -74,6 +78,7 @@ const PaypalForm = ({ onDirectionsChange }: PaypalFormProps) => {
     }
   };
 
+  // Restores the PayPal form to its initial state and clears the QR result.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -110,7 +115,7 @@ const PaypalForm = ({ onDirectionsChange }: PaypalFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="PayPal QR code ready"
-          description="Scan it to open PayPal payment page."
+          description="Make it yours — add a logo, choose your colors, and scan to go straight to the PayPal payment page."
           resetLabel="Start a new PayPal"
           onReset={handleReset}
           qrText={generatePaypalUri(formData)}

@@ -4,9 +4,9 @@ import { faBitcoinSign, faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type BitcoinFormData = {
   title: string;
@@ -28,6 +28,7 @@ type BitcoinFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects Bitcoin payment details and generates a QR code for the payment URI.
 const BitcoinForm = ({ onDirectionsChange }: BitcoinFormProps) => {
   const [formData, setFormData] = useState<BitcoinFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -36,6 +37,7 @@ const BitcoinForm = ({ onDirectionsChange }: BitcoinFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the Bitcoin payment fields in local form state.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -44,6 +46,7 @@ const BitcoinForm = ({ onDirectionsChange }: BitcoinFormProps) => {
     }));
   };
 
+  // Builds a bitcoin URI with optional payment metadata.
   const generateBitcoinUri = (data: BitcoinFormData): string => {
     let uri = `bitcoin:${data.address}`;
 
@@ -58,6 +61,7 @@ const BitcoinForm = ({ onDirectionsChange }: BitcoinFormProps) => {
     return uri;
   };
 
+  // Converts the Bitcoin payment URI into a QR image and updates the preview.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -77,6 +81,7 @@ const BitcoinForm = ({ onDirectionsChange }: BitcoinFormProps) => {
     }
   };
 
+  // Resets the Bitcoin payment form and clears the QR result.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -113,7 +118,7 @@ const BitcoinForm = ({ onDirectionsChange }: BitcoinFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="Bitcoin QR code ready"
-          description="Scan it to send Bitcoin to this address."
+          description="Make it yours — add a logo, choose your colors, and scan to send Bitcoin directly to this address"
           resetLabel="Start a new Bitcoin"
           onReset={handleReset}
           qrText={generateBitcoinUri(formData)}

@@ -4,9 +4,9 @@ import { faEnvelope, faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type EmailFormData = {
   title: string;
@@ -26,6 +26,7 @@ type EmailFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects email details and generates a QR code that opens a prefilled composer.
 const EmailForm = ({ onDirectionsChange }: EmailFormProps) => {
   const [formData, setFormData] = useState<EmailFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -34,6 +35,7 @@ const EmailForm = ({ onDirectionsChange }: EmailFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the latest edited email field in local component state.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -42,6 +44,7 @@ const EmailForm = ({ onDirectionsChange }: EmailFormProps) => {
     }));
   };
 
+  // Builds a mailto link with optional subject and message query parameters.
   const generateEmailUri = (data: EmailFormData): string => {
     let uri = `mailto:${data.email}`;
     const params = new URLSearchParams();
@@ -55,6 +58,7 @@ const EmailForm = ({ onDirectionsChange }: EmailFormProps) => {
     return uri;
   };
 
+  // Encodes the composed mailto link into a QR image and updates the preview.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -74,6 +78,7 @@ const EmailForm = ({ onDirectionsChange }: EmailFormProps) => {
     }
   };
 
+  // Clears the email form and current QR result.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -110,7 +115,7 @@ const EmailForm = ({ onDirectionsChange }: EmailFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="Email QR code ready"
-          description="Scan it to open your email composer with the pre-filled details."
+          description="Make it yours — add a logo, choose your colors, and scan to open your email app with the recipient, subject, and message pre-filled."
           resetLabel="Start a new email"
           onReset={handleReset}
           qrText={generateEmailUri(formData)}

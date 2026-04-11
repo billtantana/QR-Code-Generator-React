@@ -4,9 +4,9 @@ import { faLink, faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type UrlFormData = {
   title: string;
@@ -22,6 +22,7 @@ type UrlFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects a URL and generates a downloadable QR code for it.
 const UrlForm = ({ onDirectionsChange }: UrlFormProps) => {
   const [formData, setFormData] = useState<UrlFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -30,6 +31,7 @@ const UrlForm = ({ onDirectionsChange }: UrlFormProps) => {
       onDirectionsChange,
     });
 
+  // Keeps the form state aligned with the latest field the user edited.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -38,6 +40,7 @@ const UrlForm = ({ onDirectionsChange }: UrlFormProps) => {
     }));
   };
 
+  // Builds the QR image from the submitted URL and updates the preview state.
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -57,6 +60,7 @@ const UrlForm = ({ onDirectionsChange }: UrlFormProps) => {
     }
   };
 
+  // Restores the URL form to its initial empty state.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -94,7 +98,7 @@ const UrlForm = ({ onDirectionsChange }: UrlFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="URL QR code ready"
-          description="Scan it to open the link, or download it as a PNG for another site."
+          description="Make it yours — add a logo, choose your colors, and scan to open the link in any browser."
           resetLabel="Start a new URL"
           onReset={handleReset}
           qrText={formData.url}

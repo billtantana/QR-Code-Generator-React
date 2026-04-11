@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
-import type { QrDirectionsData } from "./qrDirections";
+import type { QrDirectionsData } from "../utils/qrDirections";
 
 type UseManagedQrCodeOptions = {
   initialDownloadFileName: string;
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Centralizes QR preview state so each form can share the same generate/reset flow.
 const useManagedQrCode = ({
   initialDownloadFileName,
   onDirectionsChange,
@@ -15,6 +16,7 @@ const useManagedQrCode = ({
     initialDownloadFileName,
   );
 
+  // Stores the latest QR image and keeps the download filename in sync with it.
   const updateQrCode = useCallback(
     (nextQrCodeUrl: string, nextDownloadFileName?: string) => {
       const resolvedDownloadFileName =
@@ -34,6 +36,7 @@ const useManagedQrCode = ({
     [downloadFileName, onDirectionsChange],
   );
 
+  // Clears the current QR output and restores the default filename for the form.
   const resetQrCode = useCallback(() => {
     setQrCodeUrl(null);
     setDownloadFileName(initialDownloadFileName);

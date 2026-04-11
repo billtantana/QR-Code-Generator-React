@@ -4,9 +4,9 @@ import { faWifi, faQrcode } from "@fortawesome/free-solid-svg-icons";
 import QRCode from "qrcode";
 import QRCodeResult from "./QRCodeResult";
 import QrImage from "./QRImage";
-import { sanitizeFileName } from "./qrHelpers";
-import type { QrDirectionsData } from "./qrDirections";
-import useManagedQrCode from "./useManagedQrCode";
+import useManagedQrCode from "../hooks/useManagedQrCode";
+import type { QrDirectionsData } from "../utils/qrDirections";
+import { sanitizeFileName } from "../utils/qrHelpers";
 
 type WifiFormData = {
   title: string;
@@ -26,6 +26,7 @@ type WifiFormProps = {
   onDirectionsChange?: (data: QrDirectionsData | null) => void;
 };
 
+// Collects WiFi credentials and generates a QR code devices can scan to join.
 const WifiForm = ({ onDirectionsChange }: WifiFormProps) => {
   const [formData, setFormData] = useState<WifiFormData>(initialFormData);
   const { qrCodeUrl, downloadFileName, updateQrCode, resetQrCode } =
@@ -34,6 +35,7 @@ const WifiForm = ({ onDirectionsChange }: WifiFormProps) => {
       onDirectionsChange,
     });
 
+  // Updates the WiFi form as users change the network details.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -42,11 +44,13 @@ const WifiForm = ({ onDirectionsChange }: WifiFormProps) => {
     }));
   };
 
+  // Formats the credentials using the standard WiFi QR payload syntax.
   const generateWifiString = (data: WifiFormData): string => {
     // WIFI:T:WPA;S:MyNetwork;P:MyPassword;;
     return `WIFI:T:${data.security};S:${data.ssid};P:${data.password};;`;
   };
 
+  // Generates the WiFi QR image using the formatted network payload.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -66,6 +70,7 @@ const WifiForm = ({ onDirectionsChange }: WifiFormProps) => {
     }
   };
 
+  // Clears the network details and resets the current QR output.
   const handleReset = () => {
     setFormData(initialFormData);
     resetQrCode();
@@ -102,7 +107,7 @@ const WifiForm = ({ onDirectionsChange }: WifiFormProps) => {
           qrCodeUrl={qrCodeUrl}
           downloadFileName={downloadFileName}
           title="WiFi QR code ready"
-          description="Scan it to automatically connect to this WiFi network."
+          description="Make it yours — add a logo, choose your colors, and scan to connect to this WiFi network automatically — no password typing needed. Perfect for shops, cafés, and offices."
           resetLabel="Start a new WiFi"
           onReset={handleReset}
           qrText={generateWifiString(formData)}
